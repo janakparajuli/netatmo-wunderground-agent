@@ -1,30 +1,55 @@
-# Netatmo-Wunderground-Agent
+# Netatmo → Weather Underground Agent (indoor + outdoor fork)
 
-This project will integrate Netatmo data with a Weather Underground station.
+**Based on [brbeaird/netatmo-wunderground-agent](https://github.com/brbeaird/netatmo-wunderground-agent), created by Brian Beaird.**
 
-### Authentication
-Netatmo uses an OAuth flow with access and refresh tokens, which expire after some time. You will need to generate these and add them as environment variables for startup. The Docker container will keep up with rotating them going forward, storing them in a file under /temp. If you want the config to persist across docker container recreation, map the /temp folder.
+This repository is a fork of the original Netatmo → Weather Underground uploader. The original concept and codebase are credited to Brian Beaird; these changes adapt the agent for indoor measurements and optional outdoor sensors, and correct token-expiration handling. GitHub's **forked from** banner preserves upstream history and attribution.
 
-Follow these steps to generate the tokens:
-1. Login to https://dev.netatmo.com/apps and create an app
-2. Click on the app and scroll down to the Token Generator field
-3. In the Scopes drop-down, choose "read_station" and click "Generate Token." Follow the prompts, and you should end up with Access Token and Refresh Token values.
+## What this fork changes
 
-### Installation
+- Reads **indoor temperature, humidity, and atmospheric pressure** from the primary Netatmo weather station.
+- Adds **outdoor temperature, humidity and calculated dew point** when an outdoor module is present. Optional wind and rain readings are included when available.
+- Uploads indoor and outdoor fields under their appropriate Weather Underground parameter names; never substitutes indoor readings for outdoor ones.
+- Skips missing/undefined measurements.
+- **Keeps the token-expiration timer intact across polls**, refreshes OAuth tokens automatically, and saves the rotated tokens and expiration to `tokens/auth.json` for future restarts.
+- Polls once every **2.5 minutes** and exposes a local status endpoint at `http://localhost:3000/health`.
+- Uses a **local `.env` file** for credentials, excluded from Git.
 
-1. Install nodejs
-2. `git clone https://github.com/brbeaird/netatmo-wunderground-agent.git`
-3. `npm install`
-4. Open server.js in a text editor and enter in your Netatmo and Weather Underground credentials (these are never shared or stored anywhere outside of your local machine)
-5. `node server.js`
+## Windows quick start
 
-### Advanced: Running in the background
-I recommend using pm2 to run the agent in the background and automatically restart it if it crashes for some reason. Steps for that:
+1. Fork [the original repository](https://github.com/brbeaird/netatmo-wunderground-agent) to your GitHub account, then `git clone` **your fork**.
+2. Copy these updated files into the cloned fork.
+3. In Command Prompt inside the cloned fork, run:
 
-1. Stop the agent if it's already running.
-2. `npm install -g pm2`
-3. `pm2 start ecosystem.config.js`
-4. This will automatically spin up an instance of the agent handled by pm2.
-5. For more info on pm2 commands, check out http://pm2.keymetrics.io/docs/usage/pm2-doc-single-page/
+   ```cmd
+   copy .env.example .env
+   notepad .env
+   npm install
+   node server.js
+   ```
 
-Docker: https://hub.docker.com/repository/docker/brbeaird/netatmo-wunderground-agent
+4. In `.env`, replace all placeholders with your own **four Netatmo OAuth credentials** and the **Weather Underground station ID and station key**. Netatmo app scope: `read_station`. The key named `wundergroundUserPassword` is the **station key**, not your Weather Underground account password.
+5. Look for `Weather Underground accepted the upload.` and visit `http://localhost:3000/health`.
+
+When `node server.js` is stopped, uploads stop. To upload continuously, run it on a computer that remains on, optionally using a process manager or Windows Task Scheduler.
+
+## Security
+
+- **Never commit real credentials.** `.env`, `tokens/`, and `auth.json` are Git-ignored.
+- If you previously entered keys directly in an old `server.js`, **do not copy that version to GitHub**. Use this placeholder-only `server.js` and place secrets in `.env` instead.
+- If credentials have ever been committed to a remote repository, revoke/rotate them, even if you later delete the commit.
+- Don't run two copies sharing the same refresh tokens; rotation can invalidate one copy's tokens.
+
+## Important limitations
+
+- Weather Underground can accept indoor measurements without displaying them on its public outdoor-focused dashboard.
+- The program selects the first Netatmo weather station returned by the API.
+- `dailyrainin` is deliberately omitted because Netatmo's last-24-hour total is not necessarily rainfall since local midnight.
+- This fork contains adaptations of the original project; the original `package.json` declares an ISC license. No standalone LICENSE file was found in the upstream repository when these changes were prepared; check licensing before distributing beyond your fork.
+
+## Credits
+
+- **Original author:** [Brian Beaird](https://github.com/brbeaird)
+- **Upstream project:** [brbeaird/netatmo-wunderground-agent](https://github.com/brbeaird/netatmo-wunderground-agent)
+- **Underlying uploader library:** [brbeaird/netatmo-wunderground-pws](https://github.com/brbeaird/netatmo-wunderground-pws)
+
+This fork is independently maintained and is not an official Netatmo or Weather Underground product.
