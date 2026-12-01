@@ -55,6 +55,7 @@ wundergroundUserPassword=YOUR_STATION_KEY
 PORT=3000
 ```
 6. Start uploading observations, execute
+```
 node server.js
 ```
 If everything is configured correctly, you should see messages similar to:
@@ -65,7 +66,7 @@ Netatmo authenticated using saved tokens.
 No outdoor module installed; indoor measurements will still be uploaded.
 Sending fields: ...
 Weather Underground accepted the upload.
-
+```
 6. Verify the connection @ [Localhost](http://localhost:3000/health?). Check your sattion at [Weather Underground](https://www.wunderground.com/dashboard/pws/<STATION_NAME>?)
 
 When `node server.js` is stopped, uploads stop. To upload continuously, run it on a computer that remains on, optionally using a process manager or Windows Task Scheduler.
