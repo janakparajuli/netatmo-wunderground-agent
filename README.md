@@ -23,7 +23,7 @@ This repository is a fork of the original Netatmo → Weather Underground upload
    npm -v
    git --version
    ```
-3. Clone the [Application]
+3. Clone the Application
    ```
    git clone https://github.com/janakparajuli/netatmo-wunderground-agent.git
    ```
