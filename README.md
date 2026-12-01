@@ -16,14 +16,18 @@ This repository is a fork of the original Netatmo → Weather Underground upload
 
 ## Windows quick start
 
-1. Download and install [Node.js] (https://nodejs.org/en/download), [Git for Windows](https://git-scm.com/install/windows?)
+1. Download and install [Node.js](https://nodejs.org/en/download), [Git for Windows](https://git-scm.com/install/windows?)
 2. Open Command Prompts (cmd) at a folder of your choice and verify the installations:
    ```cmd
    node -v
    npm -v
    git --version
    ```
-3. Clone the [Application](git clone https://github.com/janakparajuli/netatmo-wunderground-agent.git) and enter the project folder
+3. Clone the [Application]
+   ```
+   git clone https://github.com/janakparajuli/netatmo-wunderground-agent.git
+   ```
+   and enter the project folder
 ```
 cd netatmo-wunderground-agent
 ```
