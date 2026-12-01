@@ -16,34 +16,67 @@ This repository is a fork of the original Netatmo → Weather Underground upload
 
 ## Windows quick start
 
-1. Fork [the original repository](https://github.com/brbeaird/netatmo-wunderground-agent) to your GitHub account, then `git clone` **your fork**.
-2. Copy these updated files into the cloned fork.
-3. In Command Prompt inside the cloned fork, run:
-
+1. Download and install [Node.js] (https://nodejs.org/en/download), [Git for Windows](https://git-scm.com/install/windows?)
+2. Open Command Prompts (cmd) at a folder of your choice and verify the installations:
    ```cmd
-   copy .env.example .env
-   notepad .env
-   npm install
-   node server.js
+   node -v
+   npm -v
+   git --version
    ```
+3. Clone the [Application](git clone https://github.com/janakparajuli/netatmo-wunderground-agent.git) and enter the project folder
+```
+cd netatmo-wunderground-agent
+```
+This downloads the application to your chosen folder
+4. Install dependencies, run:
+```
+npm install
+```
+This installs the necessary Node.js packages, including dotenv, express, netatmo-api-client, and wunderground-pws
+5. Configure the credentials (six, in total) by:
+```
+copy .env.example .env
+notepad .env
+```
+Fill in:
+```
+netamo_client_id=YOUR_CLIENT_ID
+netamo_client_secret=YOUR_CLIENT_SECRET
+netamo_accessToken=YOUR_ACCESS_TOKEN
+netamo_refreshToken=YOUR_REFRESH_TOKEN
 
-4. In `.env`, replace all placeholders with your own **four Netatmo OAuth credentials** and the **Weather Underground station ID and station key**. Netatmo app scope: `read_station`. The key named `wundergroundUserPassword` is the **station key**, not your Weather Underground account password.
-5. Look for `Weather Underground accepted the upload.` and visit `http://localhost:3000/health`.
+wundergroundStationId=YOUR_STATION_ID
+wundergroundUserPassword=YOUR_STATION_KEY
 
+PORT=3000
+```
+6. Start uploading observations, execute
+node server.js
+```
+If everything is configured correctly, you should see messages similar to:
+```
+Server running on port 3000
+Requesting station data
+Netatmo authenticated using saved tokens.
+No outdoor module installed; indoor measurements will still be uploaded.
+Sending fields: ...
+Weather Underground accepted the upload.
+```
+6. Verify the connection @ [Localhose](http://localhost:3000/health?). Check your sattion at [Weather Underground](https://www.wunderground.com/dashboard/pws/<STATION_NAME>?)
+7. ```
 When `node server.js` is stopped, uploads stop. To upload continuously, run it on a computer that remains on, optionally using a process manager or Windows Task Scheduler.
 
 ## Security
 
 - **Never commit real credentials.** `.env`, `tokens/`, and `auth.json` are Git-ignored.
-- If you previously entered keys directly in an old `server.js`, **do not copy that version to GitHub**. Use this placeholder-only `server.js` and place secrets in `.env` instead.
-- If credentials have ever been committed to a remote repository, revoke/rotate them, even if you later delete the commit.
+- Do not enter keys directly in `server.js`. Use placeholder-only in `server.js` and place secrets in `.env` instead.
+- If credentials have ever been committed to a remote repository, revoke/rotate them.
 - Don't run two copies sharing the same refresh tokens; rotation can invalidate one copy's tokens.
 
 ## Important limitations
 
 - Weather Underground can accept indoor measurements without displaying them on its public outdoor-focused dashboard.
 - The program selects the first Netatmo weather station returned by the API.
-- `dailyrainin` is deliberately omitted because Netatmo's last-24-hour total is not necessarily rainfall since local midnight.
 - This fork contains adaptations of the original project; the original `package.json` declares an ISC license. No standalone LICENSE file was found in the upstream repository when these changes were prepared; check licensing before distributing beyond your fork.
 
 ## Credits
